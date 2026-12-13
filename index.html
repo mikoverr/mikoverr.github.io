@@ -8,9 +8,71 @@
 </head>
 
 <body>
-    <script>
-        console.log("Close it");
-    </script>
+
+<div id="pending-container">
+    <p>Redirecting</p>
+</div>
+<div id="fallback-container" style="display: none;">
+    <p>The website <a href="https://mikoverr.ru">mikoverr.ru</a> is temporarily unavailable.</p>
+</div>
+
+<script>
+    (function () {
+        const mainSiteUrl = 'https://mikoverr.ru'
+        const timeoutMs = 3000
+
+        const pendingEl = document.getElementById('pending-container')
+        const fallbackEl = document.getElementById('fallback-container')
+        let redirectOccurred = false
+
+        function showFallback(e) {
+            if (redirectOccurred) return
+            console.error('Error occurred while trying to redirect:', e)
+            redirectOccurred = true
+            pendingEl.style.display = 'none'
+            fallbackEl.style.display = 'block'
+        }
+
+        function redirectToMain() {
+            if (redirectOccurred) return
+            redirectOccurred = true
+            window.location.replace(mainSiteUrl)
+        }
+
+        const timeoutTimer = setTimeout(showFallback, timeoutMs)
+
+        fetch(mainSiteUrl, {
+            method: 'HEAD',
+            mode: 'no-cors',
+            cache: 'no-store',
+        })
+            .then(() => {
+                clearTimeout(timeoutTimer)
+                redirectToMain()
+            })
+            .catch((e) => {
+                clearTimeout(timeoutTimer)
+                showFallback(e)
+            })
+    })()
+</script>
+<noscript>
+    <style>
+        #pending-container {
+            display: none;
+        }
+
+        #fallback-container {
+            display: block;
+        }
+    </style>
+
+    <div id="noscript-container">
+        <p>To automatically redirect to the main website, you need to enable JavaScript in your browser.</p>
+        <p><a href="https://mikoverr.ru">You can try manually navigating to the main website.</a></p>
+    </div>
+</noscript>
+
 </body>
 
 </html>
